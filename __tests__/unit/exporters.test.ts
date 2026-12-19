@@ -57,10 +57,17 @@ describe('exporters', () => {
 
   let getContextSpy: ReturnType<typeof vi.spyOn>;
   let canvasToBlobSpy: ReturnType<typeof vi.spyOn>;
+  let objectUrlSpy: ReturnType<typeof vi.spyOn>;
+  let revokeUrlSpy: ReturnType<typeof vi.spyOn>;
+  let objectUrlCounter = 0;
 
   beforeEach(() => {
     toBlobMock.mockReset();
     document.body.innerHTML = '';
+    objectUrlSpy = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockImplementation(() => `blob:mock-object-url-${++objectUrlCounter}`);
+    revokeUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     getContextSpy = vi
       .spyOn(HTMLCanvasElement.prototype, 'getContext')
       .mockImplementation(() => createFakeCanvasContext());
@@ -73,6 +80,8 @@ describe('exporters', () => {
     document.body.innerHTML = '';
     getContextSpy?.mockRestore();
     canvasToBlobSpy?.mockRestore();
+    objectUrlSpy?.mockRestore();
+    revokeUrlSpy?.mockRestore();
     vi.restoreAllMocks();
   });
 
